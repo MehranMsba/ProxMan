@@ -1,0 +1,185 @@
+<UserControl x:Class="AetherV2.Views.Pages.AppRulesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="235"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Add App Rule Bar (with clear labels, placeholders, and hover tooltips!) -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="210"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="125"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Application (.exe)" FontSize="10.5" Foreground="{StaticResource TextSecondary}" Margin="2,0,0,4"/>
+                    <TextBox x:Name="TxtProcName" Height="34"
+                             Tag="e.g. chrome.exe"
+                             ToolTip="Process/executable filename to match (case-insensitive)."/>
+                </StackPanel>
+
+                <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Browse .exe"
+                        Height="34" VerticalAlignment="Bottom"
+                        ToolTip="Pick an executable file from disk."
+                        Click="BrowseExe_Click"/>
+
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="Routing Action" FontSize="10.5" Foreground="{StaticResource TextSecondary}" Margin="2,0,0,4"/>
+                    <ComboBox x:Name="CmbAction" Height="34" SelectedIndex="0"
+                              ToolTip="PROXY: route through active node/chain · DIRECT: bypass proxy · BLOCK: drop traffic.">
+                        <ComboBoxItem Content="PROXY" Tag="Proxy"/>
+                        <ComboBoxItem Content="DIRECT" Tag="Direct"/>
+                        <ComboBoxItem Content="BLOCK" Tag="Block"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Grid.Column="6">
+                    <TextBlock Text="Note (Optional)" FontSize="10.5" Foreground="{StaticResource TextSecondary}" Margin="2,0,0,4"/>
+                    <TextBox x:Name="TxtNote" Height="34"
+                             Tag="e.g. Local banking app"
+                             ToolTip="Optional description for why this rule exists."/>
+                </StackPanel>
+
+                <Button Grid.Column="8" Style="{StaticResource PrimaryButton}" Content="+ Add Rule"
+                        Height="34" VerticalAlignment="Bottom"
+                        ToolTip="Create or update the routing rule for this application."
+                        Click="AddRule_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- Configured Rules Table (2 clean header rows — zero overlap!) -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="2,0,2,8">
+                    <Grid>
+                        <TextBlock Text="PER-APP ROUTING RULES (PROXYBRIDGE-STYLE)"
+                                   FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondary}"
+                                   VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <CheckBox x:Name="ChkSelectiveCapture"
+                                      Style="{StaticResource ToggleSwitch}"
+                                      Content="Auto-Capture Rule Apps (ProxManTUN)"
+                                      Margin="0,0,18,0"
+                                      ToolTip="OFF by default so no TUN adapter is created when TUN Mode is OFF. When ON, creates ProxManTUN ONLY for apps listed in PROXY/BLOCK rules."
+                                      Click="ChkSelectiveCapture_Click"/>
+                            <CheckBox x:Name="ChkNotify"
+                                      Style="{StaticResource ToggleSwitch}"
+                                      Content="Global Notify Mask (3s)"
+                                      ToolTip="Master gate: when OFF, NO notifications fire (even for rules with NOTIFY checked). When ON, only rules with NOTIFY checked fire (3s cooldown)."
+                                      Click="ChkNotify_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="Selective App Capture intercepts raw TCP apps (like Winamp, games, Discord) automatically even when global TUN Mode is OFF."
+                               FontSize="10.5" Foreground="{StaticResource AccentCyan}" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+                    <Button Style="{StaticResource SecondaryButton}" Content="✎ Edit Rule" Padding="10,4" Margin="0,0,6,4" Click="EditRule_Click"
+                            ToolTip="Load the selected rule into the top form to modify its name, action, note, or notification setting."/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="Toggle Enable" Padding="10,4" Margin="0,0,6,4" Click="ToggleRule_Click"
+                            ToolTip="Enable or disable the selected rule."/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="Toggle Notify" Padding="10,4" Margin="0,0,6,4" Click="ToggleNotify_Click"
+                            ToolTip="Enable or disable Windows notifications (3s cooldown) specifically for this rule."/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="Cycle Action" Padding="10,4" Margin="0,0,6,4" Click="CycleAction_Click"
+                            ToolTip="Rotate between PROXY → DIRECT → BLOCK."/>
+                    <Button Style="{StaticResource DangerButton}" Content="Delete Rule" Padding="10,4" Margin="0,0,0,4" Click="DeleteRule_Click"
+                            ToolTip="Remove the selected rule."/>
+                </WrapPanel>
+
+                <DataGrid x:Name="GridRules" Grid.Row="2" CanUserDeleteRows="False" PreviewKeyDown="GridRules_PreviewKeyDown" MouseDoubleClick="GridRules_DoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="ON" Binding="{Binding Enabled}" Width="50"/>
+                        <DataGridCheckBoxColumn Header="NOTIFY" Binding="{Binding NotifyEnabled}" Width="65"/>
+                        <DataGridTextColumn Header="APPLICATION" Binding="{Binding ProcessName}" Width="180"/>
+                        <DataGridTextColumn Header="ACTION" Binding="{Binding ActionDisplay}" Width="90"/>
+                        <DataGridTextColumn Header="NOTE" Binding="{Binding Note}" Width="195"/>
+                        <DataGridTextColumn Header="EXECUTABLE PATH" Binding="{Binding FullPath}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Live App Connection Inspector -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Margin="2,0,2,8">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="LIVE ACTIVE APP CONNECTIONS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}"/>
+                        <TextBlock x:Name="TxtConnCount" Text="  (0 active apps)" FontSize="11" Foreground="{StaticResource AccentCyan}"/>
+                    </StackPanel>
+                    <WrapPanel HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButton}" Content="→ Route PROXY" Padding="10,4" Margin="0,0,6,0" Click="QuickProxy_Click"
+                                ToolTip="Send all traffic from the selected live app through the active proxy/chain."/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="→ Route DIRECT" Padding="10,4" Margin="0,0,6,0" Click="QuickDirect_Click"
+                                ToolTip="Bypass proxy for the selected live app."/>
+                        <Button Style="{StaticResource DangerButton}" Content="⊘ Block App" Padding="10,4" Margin="0,0,6,0" Click="QuickBlock_Click"
+                                ToolTip="Block network traffic for the selected live app."/>
+                        <Button Style="{StaticResource PrimaryButton}" Content="↻ Refresh Live" Padding="11,4" Click="RefreshLive_Click"
+                                ToolTip="Rescan active TCP connections across running Windows processes."/>
+                    </WrapPanel>
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <DataGrid x:Name="GridLiveApps" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="PID" Binding="{Binding ProcessId}" Width="75"/>
+                            <DataGridTextColumn Header="PROCESS" Binding="{Binding ProcessName}" Width="180"/>
+                            <DataGridTextColumn Header="CONNS" Binding="{Binding ConnectionCount}" Width="70"/>
+                            <DataGridTextColumn Header="RULE" Binding="{Binding EffectiveRule}" Width="90"/>
+                            <DataGridTextColumn Header="SAMPLE REMOTE" Binding="{Binding RemoteEndpoint}" Width="165"/>
+                            <DataGridTextColumn Header="PATH" Binding="{Binding FullPath}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Non-blocking Animated Loading Overlay -->
+                    <Border x:Name="LoadingOverlay"
+                            Background="#CC0B1120"
+                            CornerRadius="8"
+                            Visibility="Collapsed">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Ellipse Width="34" Height="34" Stroke="#38BDF8" StrokeThickness="3" StrokeDashArray="4,2" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform x:Name="SpinnerRotate" Angle="0"/>
+                                </Ellipse.RenderTransform>
+                                <Ellipse.Triggers>
+                                    <EventTrigger RoutedEvent="Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimation Storyboard.TargetName="SpinnerRotate" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:0.9"/>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                            <TextBlock Text="Scanning active network apps..." FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,10,0,0" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

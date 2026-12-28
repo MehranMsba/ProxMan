@@ -1,0 +1,119 @@
+<UserControl x:Class="AetherV2.Views.Pages.TorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,4,0">
+            <!-- Hero Tor Card -->
+            <Border Style="{StaticResource Card}" Padding="22" Margin="0,0,0,14">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#1A1230" Offset="0"/>
+                        <GradientStop Color="#0D1426" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <Border Background="#2D1B4E" CornerRadius="10" Padding="9,3">
+                                <TextBlock x:Name="TxtTorBadge" Text="● STOPPED" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC"/>
+                            </Border>
+                            <TextBlock Text="  Appears automatically as a selectable node &amp; chain hop" FontSize="11.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="Dedicated Tor Network Manager" FontSize="22" FontWeight="Bold" Foreground="White" Margin="0,2,0,4"/>
+                        <TextBlock x:Name="TxtTorDetail" Text="SOCKS5 endpoint: 127.0.0.1:9150 · Control Port: 9151" FontSize="12.5" Foreground="{StaticResource TextSecondary}"/>
+
+                        <ProgressBar x:Name="TorProgress" Height="6" Minimum="0" Maximum="100" Value="0" Margin="0,12,24,0"
+                                     Background="#1E293B" Foreground="#A855F7" BorderThickness="0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Button x:Name="BtnTorToggle" Style="{StaticResource PrimaryButton}" Background="{StaticResource TorGradient}"
+                                Content="🧅 Start Tor" Width="150" Height="42" Margin="0,0,0,8" Click="BtnTorToggle_Click"/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="↻ Restart Circuit" Width="150" Click="BtnTorRestart_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Exit Node & Bridge Configuration -->
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Exit Node Country Settings -->
+                <Border Grid.Column="0" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="EXIT NODE &amp; PORTS" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,14"/>
+
+                        <TextBlock Text="Preferred Exit Node Country" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                        <ComboBox x:Name="CmbExitCountry" Margin="0,0,0,12"/>
+
+                        <CheckBox x:Name="ChkStrictExit" Style="{StaticResource ToggleSwitch}" Content="Strict Exit Node Enforcement" Margin="0,0,0,14"/>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Local SOCKS5 Port" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtTorSocksPort"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Control Port" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtTorControlPort"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Exclude Nodes (e.g. {ir},{cn},{ru})" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,4"/>
+                        <TextBox x:Name="TxtExcludeNodes" Tag="{}{ir},{cn},{ru}" ToolTip="Country codes Tor should avoid for circuits, separated by commas."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Bridge Configuration -->
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="BRIDGE &amp; CENSORSHIP BYPASS" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,14"/>
+
+                        <CheckBox x:Name="ChkUseBridges" Style="{StaticResource ToggleSwitch}" Content="Enable Tor Bridges (Required in censored regions)" Margin="0,0,0,10"/>
+                        <CheckBox x:Name="ChkAutoBridgeDetect" Style="{StaticResource ToggleSwitch}" Content="Auto-flag bridges required on slow/blocked networks" Margin="0,0,0,12"/>
+
+                        <TextBlock Text="Bridge Transport Type" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbBridgeType" Margin="0,0,0,10">
+                            <ComboBoxItem Content="obfs4" Tag="obfs4"/>
+                            <ComboBoxItem Content="snowflake" Tag="snowflake"/>
+                            <ComboBoxItem Content="meek-azure" Tag="meek-azure"/>
+                            <ComboBoxItem Content="custom" Tag="custom"/>
+                        </ComboBox>
+
+                        <TextBlock Text="Bridge Lines (one per line)" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4"/>
+                        <TextBox x:Name="TxtBridges" Height="82" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                 FontFamily="Consolas" FontSize="11"
+                                 Tag="obfs4 IP:PORT FINGERPRINT cert=... iat-mode=0"
+                                 ToolTip="Paste one bridge line per row (from bridges.torproject.org or Telegram @GetBridgesBot)."/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Actions & torrc Preview -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock Text="GENERATED TORRC PREVIEW" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource PrimaryButton}" Content="Save &amp; Apply Tor Settings" HorizontalAlignment="Right" Padding="16,7" Click="SaveTor_Click"/>
+                    </Grid>
+                    <TextBox x:Name="TxtTorrcPreview" IsReadOnly="True" Height="115" FontFamily="Consolas" FontSize="11.5"
+                             Background="#080D18" Foreground="#93C5FD" VerticalScrollBarVisibility="Auto"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

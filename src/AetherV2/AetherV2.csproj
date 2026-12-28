@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>ProxMan</AssemblyName>
+    <RootNamespace>AetherV2</RootNamespace>
+    <Authors>Mehran Msba</Authors>
+    <Product>ProxMan</Product>
+    <Version>2.5.1</Version>
+    <Description>ProxMan — Modern Lightweight Windows Proxy &amp; Chain Client</Description>
+    <StartupObject>AetherV2.App</StartupObject>
+    <ApplicationIcon>Assets\proxman.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\proxman.ico" />
+    <Resource Include="Assets\proxman_connected.ico" />
+  </ItemGroup>
+
+</Project>

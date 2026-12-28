@@ -1,0 +1,53 @@
+<UserControl x:Class="AetherV2.Views.Pages.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="680">
+        <Border Style="{StaticResource Card}" Padding="40,36">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#121C33" Offset="0"/>
+                    <GradientStop Color="#0B1120" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+
+            <StackPanel HorizontalAlignment="Center">
+                <!-- Logo Badge -->
+                <Border Width="68" Height="68" CornerRadius="18" Background="{StaticResource AccentGradient}" HorizontalAlignment="Center" Margin="0,0,0,18">
+                    <TextBlock Text="P" FontSize="36" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
+                </Border>
+
+                <TextBlock Text="ProxMan" FontSize="30" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                <TextBlock Text="Lightweight Multi-Hop Proxy &amp; Routing Client for Windows" FontSize="13.5" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" Margin="0,4,0,22"/>
+
+                <!-- Designer Credit -->
+                <Border Background="#0C1426" BorderBrush="{StaticResource BorderGlow}" BorderThickness="1" CornerRadius="12" Padding="24,14" HorizontalAlignment="Center" Margin="0,0,0,24">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="DESIGNED &amp; ENGINEERED BY" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                        <TextBlock Text="Mehran Msba" FontSize="20" FontWeight="Bold" Foreground="{StaticResource AccentCyan}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Design Philosophy -->
+                <Border Background="#0A101E" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="10" Padding="22,16" Margin="0,0,0,22">
+                    <StackPanel>
+                        <TextBlock Text="ENGINEERING NOTES" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,10"/>
+                        <TextBlock Text="Designed for clarity, speed, and quiet precision." FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Intelligent routing that stays effortlessly out of your way." FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Built to endure shifting networks without breaking your flow." FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,0,0,5"/>
+                        <TextBlock Text="Always crafted to keep every connection calm and seamless." FontSize="12.5" Foreground="{StaticResource TextSecondary}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Version & build metadata -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="Version 2.5.1" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="  ·  " FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text=".NET 8 · WPF · sing-box · Tor" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="  ·  " FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                    <TextBlock Text="SIG 0x44494241" FontFamily="Consolas" FontSize="11" Foreground="#334155" ToolTip="Internal build signature"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

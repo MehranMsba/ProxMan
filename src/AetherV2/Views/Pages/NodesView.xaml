@@ -1,0 +1,162 @@
+<UserControl x:Class="AetherV2.Views.Pages.NodesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="215"/>
+            <RowDefinition Height="12"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Add Subscription Card (Clean 2-row responsive layout, zero clipping!) -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="14,12" Margin="0,0,0,12">
+            <StackPanel>
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Subscription Name" FontSize="10.5" Foreground="{StaticResource TextSecondary}" Margin="2,0,0,4"/>
+                        <TextBox x:Name="TxtSubName"
+                                 Height="34"
+                                 Tag="e.g. Main Provider"
+                                 ToolTip="Friendly name for this subscription list (optional — auto-named if left blank)."/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Subscription URL or Proxy URI" FontSize="10.5" Foreground="{StaticResource TextSecondary}" Margin="2,0,0,4"/>
+                        <TextBox x:Name="TxtSubUrl"
+                                 Height="34"
+                                 Tag="https://example.com/sub  or  vless://... / vmess://... / trojan://..."
+                                 ToolTip="Paste an HTTPS subscription link (Base64 or plain URI list) or a single proxy URI to import manually."/>
+                    </StackPanel>
+                </Grid>
+
+                <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <CheckBox x:Name="ChkUpdateViaProxy"
+                              Style="{StaticResource ToggleSwitch}"
+                              Content="Update via Proxy"
+                              Margin="0,0,14,0"
+                              ToolTip="ON: fetch subscription updates through the active proxy/chain. OFF: fetch directly."
+                              Click="ChkUpdateViaProxy_Click"/>
+                    <Button x:Name="BtnAddSub"
+                            Style="{StaticResource PrimaryButton}"
+                            Content="+ Add Subscription"
+                            Margin="0,0,8,0"
+                            ToolTip="Save this URL as a subscription and immediately fetch its nodes."
+                            Click="AddSub_Click"/>
+                    <Button Style="{StaticResource SecondaryButton}"
+                            Content="+ Manual / SSH"
+                            Margin="0,0,8,0"
+                            ToolTip="Open a friendly form to add SOCKS5, HTTP, or SSH tunnel proxies."
+                            Click="AddManualProxy_Click"/>
+                    <Button Style="{StaticResource SecondaryButton}"
+                            Content="+ Import URI"
+                            Margin="0,0,8,0"
+                            ToolTip="Import raw proxy URI(s) directly from the URL box without creating a subscription."
+                            Click="ImportUri_Click"/>
+                    <Button x:Name="BtnUpdateAll"
+                            Style="{StaticResource SecondaryButton}"
+                            Content="↻ Update All Subs"
+                            ToolTip="Refresh all enabled subscriptions and auto-heal affected proxy chains."
+                            Click="UpdateAll_Click"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Subscriptions Table (2 clean header rows — zero overlap!) -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="SUBSCRIPTIONS  ·  AUTO-HEAL &amp; SUBSCRIPTION-WIDE CHAIN"
+                           FontSize="11" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextSecondary}"
+                           Margin="2,0,2,8"/>
+
+                <WrapPanel Grid.Row="1" Margin="0,0,0,8" VerticalAlignment="Center">
+                    <ComboBox x:Name="CmbSubChain"
+                              Width="200" Height="30"
+                              Margin="0,0,10,4"
+                              ToolTip="Choose a Proxy Chain to apply across every node in the selected subscription."/>
+                    <CheckBox x:Name="ChkSubAsEntry"
+                              Content="Sub as Entry"
+                              Foreground="{StaticResource TextSecondary}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,12,4"
+                              ToolTip="Checked: traffic enters via Subscription node first, then the Chain. Unchecked: Chain runs first, then exits via Subscription node."/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="Apply Chain to Sub" Padding="10,4" Margin="0,0,6,4" Click="ApplyChainToSub_Click"
+                            ToolTip="Bind the selected chain to the entire highlighted subscription."/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="Update Selected" Padding="10,4" Margin="0,0,6,4" Click="UpdateSelectedSub_Click"
+                            ToolTip="Refresh only the highlighted subscription."/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="Reset Sub Usage" Padding="10,4" Margin="0,0,6,4" Click="ResetSubUsage_Click"
+                            ToolTip="Reset the local cumulative data usage counter for the selected subscription."/>
+                    <Button Style="{StaticResource DangerButton}" Content="Delete" Padding="10,4" Margin="0,0,0,4" Click="DeleteSub_Click"
+                            ToolTip="Remove the selected subscription and its nodes."/>
+                </WrapPanel>
+
+                <DataGrid x:Name="GridSubs" Grid.Row="2" IsReadOnly="True" CanUserDeleteRows="False" PreviewKeyDown="GridSubs_PreviewKeyDown">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="140"/>
+                        <DataGridTextColumn Header="NODES" Binding="{Binding NodeCount}" Width="60"/>
+                        <DataGridTextColumn Header="USAGE / QUOTA" Binding="{Binding UsedDisplay}" Width="210"/>
+                        <DataGridTextColumn Header="LAST UPDATED" Binding="{Binding LastUpdatedDisplay}" Width="120"/>
+                        <DataGridTextColumn Header="SUB CHAIN" Binding="{Binding ChainLabel}" Width="140"/>
+                        <DataGridTextColumn Header="STATUS" Binding="{Binding LastStatus}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Proxy Nodes Table -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="2,0,2,8">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="PROXY NODES" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBox x:Name="TxtNodeSearch"
+                                 Width="220" Height="30"
+                                 Tag="Search name, server, proto..."
+                                 ToolTip="Filter nodes by name, server address, or protocol."
+                                 TextChanged="TxtNodeSearch_TextChanged"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Style="{StaticResource SecondaryButton}" Content="⚡ Test Latency" Padding="10,5" Margin="0,0,6,0" Click="TestAllLatency_Click"
+                                ToolTip="Run fast TCP ping tests against all remote nodes."/>
+                        <Button Style="{StaticResource SecondaryButton}" Content="↺ Reset Usage" Padding="10,5" Margin="0,0,6,0" Click="ResetNodeUsage_Click"
+                                ToolTip="Reset the cumulative data usage counter for the selected node."/>
+                        <Button Style="{StaticResource PrimaryButton}" Content="Use Selected Node" Padding="12,5" Margin="0,0,6,0" Click="UseSelectedNode_Click"
+                                ToolTip="Switch active single proxy to the selected node and connect."/>
+                        <Button Style="{StaticResource DangerButton}" Content="Remove Node" Padding="10,5" Click="DeleteNode_Click"
+                                ToolTip="Delete the selected node."/>
+                    </StackPanel>
+                </Grid>
+
+                <DataGrid x:Name="GridNodes" Grid.Row="1" IsReadOnly="True" CanUserDeleteRows="False" MouseDoubleClick="GridNodes_DoubleClick" PreviewKeyDown="GridNodes_PreviewKeyDown">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="PROTO" Binding="{Binding DisplayProtocol}" Width="75"/>
+                        <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="210"/>
+                        <DataGridTextColumn Header="ENDPOINT" Binding="{Binding EndpointDisplay}" Width="190"/>
+                        <DataGridTextColumn Header="USED" Binding="{Binding UsedDisplay}" Width="85"/>
+                        <DataGridTextColumn Header="NETWORK" Binding="{Binding Network}" Width="75"/>
+                        <DataGridTextColumn Header="SECURITY" Binding="{Binding Security}" Width="75"/>
+                        <DataGridTextColumn Header="PING" Binding="{Binding LatencyDisplay}" Width="78"/>
+                        <DataGridTextColumn Header="SOURCE" Binding="{Binding SubscriptionId}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
